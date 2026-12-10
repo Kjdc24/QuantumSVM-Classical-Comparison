@@ -70,6 +70,42 @@ The models are evaluated and compared based on:
 
 
 
+## Results
+
+Accuracy on the held-out 20% test split, as recorded in the original notebooks
+(6 PCA features, ZZFeatureMap with 2 repetitions, `random_state=42`):
+
+| Dataset | Rows | Classical SVM | Quantum SVM (QSVC) | Hybrid SVM |
+|---|---|---|---|---|
+| Small: heart disease | 500 | **93.0%** | 60.0% | 60.0% |
+| Mid: ADHD screening (SRS scores) | 2,049 | 94.6% | 97.1% | **98.8%** |
+| Large: UCI Adult income | 45,222 | 81.8% | not run | not run |
+
+Hybrid = an SVM tuned by grid search on the rows of the quantum kernel matrix.
+
+What the numbers say:
+- On the small dataset the quantum and hybrid models predict almost every sample as one class.
+  60% equals the share of the majority class, so they learned little there.
+- On the mid dataset both quantum-kernel models beat the classical SVM.
+- Training time grows quickly with the quantum kernel (QSVM on the mid set: about 72 min to train
+  and 44 min to evaluate in simulation), which is why the large dataset was run classically only.
+
+**Caveat:** the notebooks fit the scaler on the full dataset before splitting, so a little
+test-set information reaches training. `run_experiments.py` repeats the small and mid
+comparisons with scaling and PCA fitted on the training split only, and computes the quantum
+kernel from statevectors, which is much faster than circuit sampling.
+
+## How to Run
+
+```bash
+pip install -r requirements.txt
+python run_experiments.py          # both datasets
+python run_experiments.py small    # one dataset
+```
+
+The notebooks in `Codes/` are the original experiments. The large-dataset notebook expects
+`adult/preprocessed_adult.csv`, created by `Codes/DataSetPrep.ipynb` from the UCI Adult files.
+
 ## Observations & Insights
 
 QSVMs provide an intuitive framework for understanding how quantum kernels differ from classical kernels.
